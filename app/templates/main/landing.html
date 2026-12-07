@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}WordVerse — Ultimate Word Puzzle Gaming Platform{% endblock %}
+{% block content %}
+
+{% if announcements %}
+<div class="mb-4">
+  {% for ann in announcements %}
+  <div class="glass-card p-3 mb-2 border-start border-4 border-info d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div>
+      <span class="badge bg-info bg-opacity-25 text-info me-2 text-uppercase">{{ ann.severity }}</span>
+      <strong>{{ ann.title }}:</strong>
+      <span class="text-secondary">{{ ann.message }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="glass-card p-4 p-lg-5 mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge bg-primary bg-opacity-25 border border-primary text-info mb-3 px-3 py-2">
+        <i class="bi bi-cpu-fill me-1"></i> 100% Local &amp; Offline Word Gaming Suite
+      </span>
+      <h1 class="display-4 fw-bold hero-title-gradient mb-3">{{ t('hero_title') }}</h1>
+      <p class="lead text-secondary mb-4">{{ t('hero_subtitle') }}</p>
+      <div class="d-flex flex-wrap gap-3">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-gradient btn-lg"><i class="bi bi-speedometer2 me-2"></i>{{ t('nav_dashboard') }}</a>
+        <a href="{{ url_for('main.games_hub') }}" class="btn btn-glass btn-lg"><i class="bi bi-controller me-2"></i>{{ t('cta_start_playing') }}</a>
+        {% else %}
+        <a href="{{ url_for('main.games_hub') }}" class="btn btn-gradient btn-lg"><i class="bi bi-controller me-2"></i>{{ t('cta_start_playing') }}</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-glass btn-lg"><i class="bi bi-person-plus me-2"></i>{{ t('cta_create_account') }}</a>
+        <form method="post" action="{{ url_for('auth.guest_login') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-glass btn-lg"><i class="bi bi-lightning-charge me-2"></i>{{ t('nav_guest') }}</button></form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="glass-card p-3 text-center">
+            <div class="fs-2 fw-bold text-info">{{ stats.total_games }}</div>
+            <div class="small text-secondary">Playable Games</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="glass-card p-3 text-center">
+            <div class="fs-2 fw-bold text-primary">{{ format_number(stats.total_words) }}</div>
+            <div class="small text-secondary">Curated Offline Words</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="glass-card p-3 text-center">
+            <div class="fs-2 fw-bold text-success">{{ format_number(stats.total_players) }}</div>
+            <div class="small text-secondary">Registered Players</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="glass-card p-3 text-center">
+            <div class="fs-2 fw-bold text-warning">{{ format_number(stats.total_rounds) }}</div>
+            <div class="small text-secondary">Rounds Completed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h3 fw-bold mb-0">Eight Distinct Puzzle Arenas</h2>
+    <a href="{{ url_for('main.games_hub') }}" class="btn btn-sm btn-glass">View All Modes</a>
+  </div>
+  <div class="row g-3">
+    {% for g in games %}
+    <div class="col-md-6 col-lg-3">
+      <div class="glass-card glass-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="rounded-3 p-2 bg-dark bg-opacity-75 border border-secondary border-opacity-25">
+              <i class="bi {{ g.icon }} fs-4" style="color: {{ g.accent_color }};"></i>
+            </span>
+            <span class="badge bg-primary bg-opacity-25 text-info">+{{ g.base_xp }} XP</span>
+          </div>
+          <h3 class="h5 fw-bold">{{ g.name }}</h3>
+          <p class="small text-secondary mb-3">{{ g.tagline }}</p>
+        </div>
+        <a href="{{ url_for('games.play_game', slug=g.slug) }}" class="btn btn-sm btn-gradient w-100">Play Now</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}About — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 p-lg-5 mb-4">
+  <h1 class="display-6 fw-bold hero-title-gradient mb-3">About WordVerse</h1>
+  <p class="lead text-secondary">WordVerse is a self-contained, production-grade offline word gaming platform crafted with Python, Flask, SQLite, Bootstrap 5, and ES6+ JavaScript.</p>
+  <hr class="border-secondary border-opacity-25 my-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <h2 class="h5 fw-bold text-info"><i class="bi bi-hdd-fill me-2"></i>Zero External APIs</h2>
+      <p class="small text-secondary">Every puzzle generator, word validator, crossword builder, audio synthesizer, and leaderboard ranking executes locally with {{ format_number(total_words) }} curated offline words stored in SQLite.</p>
+    </div>
+    <div class="col-md-4">
+      <h2 class="h5 fw-bold text-primary"><i class="bi bi-shield-check me-2"></i>Security First</h2>
+      <p class="small text-secondary">PBKDF2/scrypt password hashing, CSRF protection, parameterized SQLAlchemy queries, login rate limiting, role-based admin isolation, and secure session cookies.</p>
+    </div>
+    <div class="col-md-4">
+      <h2 class="h5 fw-bold text-success"><i class="bi bi-universal-access me-2"></i>Accessible &amp; Localized</h2>
+      <p class="small text-secondary">Built with keyboard navigation, high-contrast mode, reduced-motion support, large letter tiles, and English, Spanish, and French UI localization.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

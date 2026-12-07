@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Rules — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <h1 class="h2 fw-bold mb-1">Help, Controls &amp; Game Rules</h1>
+  <p class="text-secondary mb-0">Learn how scoring, hints, difficulty multipliers, and each of our 8 puzzle games work.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h2 class="h5 fw-bold text-info mb-2"><i class="bi bi-graph-up-arrow me-2"></i>XP &amp; Scoring Formula</h2>
+      <ul class="small text-secondary mb-0">
+        <li><strong>Difficulty Multipliers:</strong> Beginner (1.0×), Intermediate (1.35×), Advanced (1.75×), Expert (2.25×).</li>
+        <li><strong>Mode Multipliers:</strong> Practice (1.0×), Timed (1.2×), Daily (1.5×), Weekly (1.75×).</li>
+        <li><strong>No-Hint Bonus:</strong> Solving without hints awards bonus XP and counts toward Pure Intuition.</li>
+        <li><strong>Streaks:</strong> Daily victories extend your daily and weekly streaks for extra XP.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h2 class="h5 fw-bold text-primary mb-2"><i class="bi bi-keyboard me-2"></i>Keyboard &amp; Accessibility</h2>
+      <ul class="small text-secondary mb-0">
+        <li><strong>Physical Keyboard:</strong> Wordle, Word Connect, Anagram, Word Scramble, and Crossword support full keyboard typing and Backspace/Enter.</li>
+        <li><strong>Crossword Navigation:</strong> Use Arrow keys to switch between Across and Down movement.</li>
+        <li><strong>Accessibility Settings:</strong> Enable High Contrast, Reduced Motion, or Large Tiles anytime in <a href="{{ url_for('profile.settings') }}">Settings</a>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for g in games %}
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h3 class="h5 fw-bold mb-0"><i class="bi {{ g.icon }} me-2" style="color: {{ g.accent_color }};"></i>{{ g.name }}</h3>
+        <a href="{{ url_for('games.play_game', slug=g.slug) }}" class="btn btn-sm btn-glass">Play</a>
+      </div>
+      <p class="small text-secondary mb-2">{{ g.description }}</p>
+      <div class="small p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+        <strong>Instructions:</strong> {{ g.instructions }}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

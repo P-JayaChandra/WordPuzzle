@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — WordVerse{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <h1 class="h3 fw-bold mb-4">Edit Profile</h1>
+      <form method="post" action="{{ url_for('profile.edit') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Display Name</label>
+          <input type="text" name="display_name" class="form-control wv-input" value="{{ profile.display_name }}" required minlength="2" maxlength="60">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Country / Region</label>
+          <input type="text" name="country" class="form-control wv-input" value="{{ profile.country }}" maxlength="60">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Bio</label>
+          <textarea name="bio" rows="3" class="form-control wv-input" maxlength="400">{{ profile.bio }}</textarea>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Select Local Avatar</label>
+          <div class="row g-2">
+            {% for av in avatars %}
+            <div class="col-4 col-sm-3 col-md-2">
+              <input type="radio" name="avatar_key" id="edit_av_{{ av.key }}" value="{{ av.key }}"
+                     class="d-none avatar-radio" {% if profile.avatar_key == av.key %}checked{% endif %}>
+              <label for="edit_av_{{ av.key }}" class="avatar-option-card d-block text-center">
+                <img src="{{ url_for('static', filename='img/avatars/' + av.filename) }}" alt="{{ av.label }}" width="46" height="46" class="mb-1">
+                <div class="text-truncate" style="font-size: 0.7rem;">{{ av.label }}</div>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-gradient">Save Changes</button>
+          <a href="{{ url_for('profile.view') }}" class="btn btn-glass">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

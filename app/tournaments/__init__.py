@@ -1,0 +1,1 @@
+"""WordVerse tournaments domain services."""

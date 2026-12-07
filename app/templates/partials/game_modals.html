@@ -1,0 +1,81 @@
+<!-- Pause Overlay -->
+<div class="pause-overlay" id="wv-pause-overlay" role="dialog" aria-modal="true" aria-label="Game Paused">
+  <div class="glass-card p-4 p-md-5 text-center" style="max-width: 420px;">
+    <i class="bi bi-pause-circle-fill display-3 text-info mb-3 d-block"></i>
+    <h2 class="h3 fw-bold">Game Paused</h2>
+    <p class="text-secondary mb-4">Your board and elapsed time are safely persisted in SQLite. Resume whenever you are ready.</p>
+    <div class="d-grid gap-2">
+      <button type="button" id="wv-btn-resume" class="btn btn-gradient btn-lg">
+        <i class="bi bi-play-fill me-1"></i> Resume Puzzle
+      </button>
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-glass">Return to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div class="modal fade" id="wv-rules-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border border-secondary border-opacity-25 text-light">
+      <div class="modal-header border-secondary border-opacity-25">
+        <h5 class="modal-title fw-bold"><i class="bi {{ meta.icon }} me-2"></i>{{ meta.name }} Rules</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ meta.description }}</p>
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+          <strong>How to Play:</strong><br>{{ meta.instructions }}
+        </div>
+      </div>
+      <div class="modal-footer border-secondary border-opacity-25">
+        <button type="button" class="btn btn-gradient" data-bs-dismiss="modal">Got It</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal fade" id="wv-result-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card border border-primary border-opacity-50 text-light">
+      <div class="modal-header border-secondary border-opacity-25">
+        <h5 class="modal-title fw-bold" id="wv-res-title">Round Complete</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary mb-3" id="wv-res-subtitle"></p>
+        <div class="row g-2 text-center mb-3">
+          <div class="col-6 col-sm-3">
+            <div class="p-2 rounded-3 bg-dark bg-opacity-50">
+              <div class="small text-secondary">Score</div>
+              <div class="fw-bold fs-5 text-info" id="wv-res-score">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="p-2 rounded-3 bg-dark bg-opacity-50">
+              <div class="small text-secondary">XP</div>
+              <div class="fw-bold fs-5 text-success" id="wv-res-xp">+0</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="p-2 rounded-3 bg-dark bg-opacity-50">
+              <div class="small text-secondary">Accuracy</div>
+              <div class="fw-bold fs-5 text-warning" id="wv-res-acc">0%</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="p-2 rounded-3 bg-dark bg-opacity-50">
+              <div class="small text-secondary">Time</div>
+              <div class="fw-bold fs-5 text-light" id="wv-res-time">00:00</div>
+            </div>
+          </div>
+        </div>
+        <div id="wv-res-extra"></div>
+      </div>
+      <div class="modal-footer border-secondary border-opacity-25">
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-glass">Dashboard</a>
+        <button type="button" id="wv-res-play-again" class="btn btn-gradient">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>

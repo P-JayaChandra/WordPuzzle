@@ -1,0 +1,22 @@
+<div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('admin.analytics') }}" class="btn btn-sm {% if request.endpoint == 'admin.analytics' %}btn-gradient{% else %}btn-glass{% endif %}">Analytics</a>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm {% if request.endpoint == 'admin.dashboard' %}btn-gradient{% else %}btn-glass{% endif %}">Overview</a>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-sm {% if request.endpoint == 'admin.users' %}btn-gradient{% else %}btn-glass{% endif %}">Users</a>
+    <a href="{{ url_for('admin.words') }}" class="btn btn-sm {% if request.endpoint == 'admin.words' %}btn-gradient{% else %}btn-glass{% endif %}">Words</a>
+    <a href="{{ url_for('admin.categories') }}" class="btn btn-sm {% if request.endpoint == 'admin.categories' %}btn-gradient{% else %}btn-glass{% endif %}">Categories &amp; Difficulties</a>
+    <a href="{{ url_for('admin.achievements') }}" class="btn btn-sm {% if request.endpoint == 'admin.achievements' %}btn-gradient{% else %}btn-glass{% endif %}">Achievements</a>
+    <a href="{{ url_for('admin.announcements') }}" class="btn btn-sm {% if request.endpoint == 'admin.announcements' %}btn-gradient{% else %}btn-glass{% endif %}">Announcements</a>
+    <a href="{{ url_for('admin.logs') }}" class="btn btn-sm {% if request.endpoint == 'admin.logs' %}btn-gradient{% else %}btn-glass{% endif %}">Audit Logs</a>
+  </div>
+  <div class="dropdown">
+    <button class="btn btn-sm btn-glass dropdown-toggle" type="button" data-bs-toggle="dropdown">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark-wv p-1">
+      <li><a class="dropdown-item" href="{{ url_for('admin.export_csv', report_type='users') }}">Users Report (.csv)</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('admin.export_csv', report_type='scores') }}">Game Scores Report (.csv)</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('admin.export_csv', report_type='words') }}">Word Lexicon (.csv)</a></li>
+    </ul>
+  </div>
+</div>

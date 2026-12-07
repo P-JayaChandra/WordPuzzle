@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Achievements — WordVerse Admin{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Achievement Management</h1>
+{% include "partials/admin_nav.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Create Achievement</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <div class="mb-2"><label class="form-label small">Unique Code</label><input type="text" name="code" class="form-control form-control-sm wv-input" required></div>
+        <div class="mb-2"><label class="form-label small">Name</label><input type="text" name="name" class="form-control form-control-sm wv-input" required></div>
+        <div class="mb-2"><label class="form-label small">Description</label><textarea name="description" rows="2" class="form-control form-control-sm wv-input" required></textarea></div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small">Tier</label>
+            <select name="tier" class="form-select form-select-sm wv-input">
+              <option value="bronze">Bronze</option><option value="silver">Silver</option>
+              <option value="gold">Gold</option><option value="platinum">Platinum</option><option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small">XP Reward</label>
+            <input type="number" name="xp_reward" class="form-control form-control-sm wv-input" value="150" min="10">
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-7">
+            <label class="form-label small">Criteria Metric</label>
+            <select name="criteria_type" class="form-select form-select-sm wv-input">
+              <option value="total_victories">total_victories</option>
+              <option value="longest_streak">longest_streak</option>
+              <option value="xp">xp</option>
+              <option value="best_single_score">best_single_score</option>
+              <option value="daily_wins">daily_wins</option>
+            </select>
+          </div>
+          <div class="col-5">
+            <label class="form-label small">Threshold</label>
+            <input type="number" name="criteria_value" class="form-control form-control-sm wv-input" value="10" min="1">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gradient w-100">Create Badge</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="glass-card p-4">
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Badge</th><th>Tier</th><th>Criteria</th><th>Reward</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for a in achievements %}
+            <tr>
+              <td><div class="fw-semibold">{{ a.name }}</div><div class="small text-secondary">{{ a.description }}</div></td>
+              <td><span class="badge bg-dark border tier-{{ a.tier }}">{{ a.tier }}</span></td>
+              <td class="small"><code>{{ a.criteria_type }} &gt;= {{ a.criteria_value }}</code></td>
+              <td class="text-info">+{{ a.xp_reward }}</td>
+              <td>{% if a.is_active %}<span class="badge bg-success bg-opacity-25 text-success">Active</span>{% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="toggle">
+                  <input type="hidden" name="achievement_id" value="{{ a.id }}">
+                  <button type="submit" class="btn btn-sm btn-glass">Toggle</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

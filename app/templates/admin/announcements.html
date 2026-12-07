@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Manage Announcements — WordVerse Admin{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Platform Announcements</h1>
+{% include "partials/admin_nav.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Publish Announcement</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <div class="mb-2"><label class="form-label small">Title</label><input type="text" name="title" class="form-control form-control-sm wv-input" required></div>
+        <div class="mb-2">
+          <label class="form-label small">Severity</label>
+          <select name="severity" class="form-select form-select-sm wv-input">
+            <option value="info">Info</option><option value="event">Event</option>
+            <option value="success">Success</option><option value="warning">Warning</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label small">Message</label><textarea name="message" rows="3" class="form-control form-control-sm wv-input" required></textarea></div>
+        <button type="submit" class="btn btn-gradient w-100">Publish</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="glass-card p-4">
+      {% for ann in announcements %}
+      <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-2 d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info me-2">{{ ann.severity }}</span>
+          <strong>{{ ann.title }}</strong>
+          {% if not ann.is_active %}<span class="badge bg-secondary ms-1">Hidden</span>{% endif %}
+          <p class="small text-secondary mb-0 mt-1">{{ ann.message }}</p>
+        </div>
+        <div class="d-flex gap-1">
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="announcement_id" value="{{ ann.id }}">
+            <button type="submit" class="btn btn-sm btn-glass">Toggle</button>
+          </form>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="announcement_id" value="{{ ann.id }}">
+            <button type="submit" class="btn btn-sm btn-glass text-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

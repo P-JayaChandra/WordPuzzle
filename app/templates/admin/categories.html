@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Categories &amp; Difficulties — WordVerse Admin{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Categories &amp; Difficulty Levels</h1>
+{% include "partials/admin_nav.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Create Category</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <div class="mb-2"><label class="form-label small">Name</label><input type="text" name="name" class="form-control form-control-sm wv-input" required></div>
+        <div class="mb-2"><label class="form-label small">Slug</label><input type="text" name="slug" class="form-control form-control-sm wv-input" placeholder="optional"></div>
+        <div class="mb-3"><label class="form-label small">Description</label><textarea name="description" rows="2" class="form-control form-control-sm wv-input"></textarea></div>
+        <button type="submit" class="btn btn-gradient w-100">Add Category</button>
+      </form>
+    </div>
+
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Difficulty Distribution</h2>
+      {% for tier in ['beginner', 'intermediate', 'advanced', 'expert'] %}
+      <div class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+        <span class="badge {{ difficulty_badge_class(tier) }}">{{ tier|title }}</span>
+        <strong>{{ format_number(diff_counts.get(tier, 0)) }} words</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Word Categories</h2>
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for cat in categories %}
+            <tr>
+              <td class="fw-semibold"><i class="bi {{ cat.icon }} me-1"></i>{{ cat.name }}</td>
+              <td><code>{{ cat.slug }}</code></td>
+              <td class="small text-secondary">{{ cat.description }}</td>
+              <td>{% if cat.is_active %}<span class="badge bg-success bg-opacity-25 text-success">Active</span>{% else %}<span class="badge bg-secondary">Paused</span>{% endif %}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="toggle">
+                  <input type="hidden" name="category_id" value="{{ cat.id }}">
+                  <button type="submit" class="btn btn-sm btn-glass">Toggle</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin Audit Logs — WordVerse{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Admin Audit Trail</h1>
+{% include "partials/admin_nav.html" %}
+
+<div class="glass-card p-4">
+  <div class="table-responsive">
+    <table class="table table-sm wv-table align-middle mb-0">
+      <thead><tr><th>Timestamp</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="small text-secondary">{{ format_datetime_short(log.created_at) }}</td>
+          <td class="fw-semibold text-info">{{ log.action }}</td>
+          <td>{{ log.target_type }} #{{ log.target_id or '—' }}</td>
+          <td class="small">{{ log.details }}</td>
+          <td class="small text-secondary">{{ log.ip_address }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

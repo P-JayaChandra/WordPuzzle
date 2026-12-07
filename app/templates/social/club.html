@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }} · Community{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}">{% endblock %}
+{% block content %}
+<section class="container py-4 community-page">
+  <a class="small text-decoration-none" href="{{ url_for('social.index') }}">← Back to community</a>
+  <header class="community-hero mt-3 mb-4">
+    <div class="flex-grow-1"><span class="community-kicker">WORDVERSE CLUB</span><h1 class="display-6 fw-bold mb-2">{{ club.name }}</h1><p class="text-secondary mb-0">{{ club.description }}</p></div>
+    <div class="community-stat"><strong>{{ club.members|length }}</strong><span>Members</span></div>
+    {% if membership.role == 'owner' %}<div class="community-code"><small>PRIVATE INVITE CODE</small><strong>{{ club.join_code }}</strong></div>{% endif %}
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <section class="community-panel">
+        <h2 class="h4 mb-3">Club wall</h2>
+        <form method="post" action="{{ url_for('social.club_post', slug=club.slug) }}" class="mb-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label" for="club-post">Share an update</label>
+          <textarea class="form-control mb-2" id="club-post" name="body" rows="3" maxlength="700" required placeholder="Share a puzzle tip, a win, or a question..."></textarea>
+          <div class="d-flex justify-content-between align-items-center"><span class="small text-secondary">Up to 700 characters</span><button class="btn btn-primary" type="submit">Publish post</button></div>
+        </form>
+        {% for post in posts %}
+          <article class="community-post"><div class="d-flex justify-content-between gap-2"><strong>{{ post.author.profile.display_name if post.author.profile else post.author.username }}</strong><time class="small text-secondary">{{ post.created_at.strftime('%d %b %Y · %H:%M') }}</time></div><p class="mb-0 mt-2">{{ post.body }}</p></article>
+        {% else %}<p class="text-secondary small">This club wall is quiet. Start the conversation!</p>{% endfor %}
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <section class="community-panel mb-4"><h2 class="h5">About this club</h2><p class="small text-secondary">{{ club.description or 'A WordVerse community.' }}</p><div class="small text-secondary">Created {{ club.created_at.strftime('%d %B %Y') }}</div><div class="small text-secondary mt-1">Your role: {{ membership.role|title }}</div></section>
+      {% if membership.role != 'owner' %}<form method="post" action="{{ url_for('social.club_leave', slug=club.slug) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger w-100" type="submit">Leave club</button></form>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

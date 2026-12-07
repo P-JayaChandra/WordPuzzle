@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ tournament.title }} — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <span class="badge {{ difficulty_badge_class(tournament.difficulty) }} mb-2">{{ tournament.difficulty|title }} Tournament</span>
+    <h1 class="h2 fw-bold mb-1">{{ tournament.title }}</h1>
+    <p class="text-secondary small mb-0">{{ tournament.description }}</p>
+  </div>
+  {% if current_user.is_authenticated and not my_entry %}
+  <form method="post" action="{{ url_for('tournaments.join', tournament_id=tournament.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-gradient btn-lg">Join Tournament</button>
+  </form>
+  {% elif my_entry %}
+  <div class="px-3 py-2 rounded-3 bg-primary bg-opacity-25 border border-primary">
+    <span class="small text-info">Your Score:</span> <strong>{{ format_number(my_entry.total_score) }}</strong> ({{ my_entry.rounds_completed }}/{{ round_games|length }} rounds)
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Tournament Rounds</h2>
+      <div class="d-flex flex-column gap-2">
+        {% for g in round_games %}
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ loop.index }}. {{ g.name }}</strong>
+            {% if g.slug in completed_slugs %}<span class="badge bg-success bg-opacity-25 text-success ms-1">Done</span>{% endif %}
+          </div>
+          <a href="{{ url_for('games.play_game', slug=g.slug, difficulty=tournament.difficulty, tournament_id=tournament.id) }}" class="btn btn-sm btn-gradient">Play Round</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Bracket Standings</h2>
+      {% if standings %}
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Rank</th><th>Player</th><th>Rounds</th><th>Total Score</th><th>Total Time</th></tr></thead>
+          <tbody>
+            {% for row in standings %}
+            <tr>
+              <td class="fw-bold">#{{ row.rank }}</td>
+              <td>{{ row.display_name }} <span class="small text-secondary">@{{ row.username }}</span></td>
+              <td>{{ row.rounds_completed }} / {{ round_games|length }}</td>
+              <td class="fw-bold text-info">{{ format_number(row.total_score) }}</td>
+              <td>{{ format_duration(row.total_time_seconds) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No participants enrolled yet. Join above to set the opening score!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

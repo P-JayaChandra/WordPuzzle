@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Local Pass-and-Play Duel — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <h1 class="h2 fw-bold mb-1">Pass-and-Play Duel Arena</h1>
+  <p class="text-secondary small mb-0">Challenge a friend on the same device! Both players face the exact same deterministic puzzle seed turn-by-turn.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Start New Local Duel</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small">Player 1 Name</label>
+          <input type="text" name="player1_name" class="form-control wv-input" value="{{ current_user.profile.display_name }}" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Player 2 Name</label>
+          <input type="text" name="player2_name" class="form-control wv-input" placeholder="Challenger" required>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small">Arena</label>
+            <select name="game_slug" class="form-select wv-input">
+              {% for sg in duel_games %}<option value="{{ sg }}">{{ sg.replace('_', ' ')|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small">Difficulty</label>
+            <select name="difficulty" class="form-select wv-input">
+              {% for d in difficulties %}<option value="{{ d }}">{{ d|title }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gradient w-100">Create Duel Match</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Your Duel History</h2>
+      {% if duels %}
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Code</th><th>Matchup</th><th>Game</th><th>Score</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for d in duels %}
+            <tr>
+              <td><code>{{ d.duel_code }}</code></td>
+              <td>{{ d.player1_name }} vs {{ d.player2_name }}</td>
+              <td>{{ d.game_slug.replace('_', ' ')|title }}</td>
+              <td class="text-info fw-bold">{{ d.player1_score }} - {{ d.player2_score }}</td>
+              <td>{% if d.status == 'completed' %}<span class="badge bg-success bg-opacity-25 text-success">Won: {{ d.winner_name }}</span>{% else %}<span class="badge bg-warning bg-opacity-25 text-warning">Turn {{ d.current_turn }}</span>{% endif %}</td>
+              <td><a href="{{ url_for('duel.detail', duel_code=d.duel_code) }}" class="btn btn-sm btn-glass">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No local duels yet. Create a head-to-head match on the left!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

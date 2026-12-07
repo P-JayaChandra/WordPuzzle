@@ -1,0 +1,1 @@
+"""WordVerse offline domain services."""

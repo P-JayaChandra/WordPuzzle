@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} — WordVerse{% endblock %}
+{% block content %}
+<div id="ws-root" data-difficulty="{{ difficulty }}" data-mode="{{ mode }}" data-resume-token="{{ resume_token }}">
+  {% include "partials/game_shell_header.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="glass-card p-3 p-md-4 text-center">
+        <div id="ws-selection-status" class="small text-info mb-3">Click start letter, then end letter.</div>
+        <div id="ws-grid" class="ws-grid"></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <h2 class="h5 fw-bold mb-3">Words to Find</h2>
+          <div id="ws-word-list" class="d-flex flex-wrap gap-2 mb-4"></div>
+        </div>
+        <button type="button" id="ws-btn-forfeit" class="btn btn-glass text-warning w-100">
+          <i class="bi bi-flag me-1"></i> End Round &amp; Reveal
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% include "partials/game_modals.html" %}
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/game_shell.js') }}"></script>
+<script src="{{ url_for('static', filename='js/games/word_search.js') }}"></script>
+{% endblock %}

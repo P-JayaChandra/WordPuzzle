@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Profile — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8 d-flex align-items-center gap-3">
+      <img src="{{ url_for('static', filename='img/avatars/' + get_avatar(profile.avatar_key).filename) }}"
+           alt="Avatar" width="84" height="84" class="rounded-4 border border-primary border-opacity-50 p-1 bg-dark">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{ profile.display_name }}</h1>
+        <div class="small text-secondary mb-1">@{{ current_user.username }} • {{ profile.country }} • {{ profile.rank_title }} (Lv.{{ profile.level }})</div>
+        <p class="small text-light mb-0">{{ profile.bio or "No bio added yet." }}</p>
+      </div>
+    </div>
+    <div class="col-md-4 text-md-end d-flex flex-wrap gap-2 justify-content-md-end">
+      <a href="{{ url_for('profile.edit') }}" class="btn btn-gradient"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+      <a href="{{ url_for('profile.settings') }}" class="btn btn-glass"><i class="bi bi-gear me-1"></i>Settings</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="glass-card p-3"><div class="small text-secondary">Total XP</div><div class="fs-4 fw-bold text-info">{{ format_number(profile.xp) }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="glass-card p-3"><div class="small text-secondary">Games Played</div><div class="fs-4 fw-bold text-light">{{ format_number(profile.total_games_played) }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="glass-card p-3"><div class="small text-secondary">Win Rate</div><div class="fs-4 fw-bold text-success">{{ profile.win_percentage }}%</div></div></div>
+  <div class="col-6 col-md-3"><div class="glass-card p-3"><div class="small text-secondary">Best Single Score</div><div class="fs-4 fw-bold text-warning">{{ format_number(profile.best_single_score) }}</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-bar-chart-line text-info me-2"></i>14-Day XP Velocity</h2>
+      <canvas id="profile-xp-chart" height="200" style="width: 100%;"></canvas>
+    </div>
+
+    <div class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Per-Game Personal Bests</h2>
+      {% if per_game_stats %}
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Game</th><th>Played</th><th>Wins</th><th>Best Score</th><th>Fastest Win</th><th>Best Streak</th></tr></thead>
+          <tbody>
+            {% for stat, game in per_game_stats %}
+            <tr>
+              <td class="fw-semibold">{{ game.name }}</td>
+              <td>{{ stat.games_played }}</td>
+              <td>{{ stat.games_won }}</td>
+              <td class="text-info fw-bold">{{ format_number(stat.best_score) }}</td>
+              <td>{{ format_duration(stat.fastest_win_seconds) if stat.fastest_win_seconds else '—' }}</td>
+              <td>{{ stat.best_win_streak }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No game records yet. Jump into any puzzle arena to set your first personal best!</p>
+      {% endif %}
+    </div>
+
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Recent Match History</h2>
+      {% if recent_history %}
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Game</th><th>Mode</th><th>Difficulty</th><th>Score</th><th>XP</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for sc, game in recent_history %}
+            <tr>
+              <td>{{ game.name }}</td>
+              <td>{{ sc.mode|title }}</td>
+              <td><span class="badge {{ difficulty_badge_class(sc.difficulty) }}">{{ sc.difficulty }}</span></td>
+              <td class="fw-bold text-info">{{ format_number(sc.score) }}</td>
+              <td class="text-success">+{{ sc.xp_earned }}</td>
+              <td class="small text-secondary">{{ format_datetime_short(sc.created_at) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No completed matches yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Friends Circle (Leaderboard)</h2>
+      <form method="post" action="{{ url_for('profile.manage_friends') }}" class="d-flex gap-2 mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add">
+        <input type="text" name="username" class="form-control form-control-sm wv-input" placeholder="Add friend by username" required>
+        <button type="submit" class="btn btn-sm btn-gradient">Add</button>
+      </form>
+      {% if friends %}
+      <div class="d-flex flex-column gap-2">
+        {% for f in friends %}
+        <div class="p-2 rounded-3 bg-dark bg-opacity-50 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <img src="{{ url_for('static', filename='img/avatars/' + get_avatar(f.profile.avatar_key if f.profile else 'owl_scholar').filename) }}" width="32" height="32" class="rounded-circle" alt="">
+            <div>
+              <div class="small fw-semibold">{{ f.profile.display_name if f.profile else f.username }}</div>
+              <div class="text-secondary" style="font-size: 0.72rem;">@{{ f.username }} • Lv.{{ f.profile.level if f.profile else 1 }}</div>
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('profile.manage_friends') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="friend_id" value="{{ f.id }}">
+            <button type="submit" class="btn btn-sm btn-glass text-danger" title="Remove friend"><i class="bi bi-x-lg"></i></button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">Add friends like <code>scholar</code> to compare scores in the Friends Leaderboard tab.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const data = {{ xp_chart | tojson }};
+  WordVerseCharts.drawBarChart("profile-xp-chart", data.labels || [], data.values || []);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — WordVerse{% endblock %}
+{% block content %}
+
+{% if data.announcements %}
+<div class="mb-3">
+  {% for ann in data.announcements %}
+  <div class="glass-card p-3 mb-2 border-start border-4 border-info">
+    <span class="badge bg-info bg-opacity-25 text-info me-2 text-uppercase">{{ ann.severity }}</span>
+    <strong>{{ ann.title }}:</strong> <span class="text-secondary">{{ ann.message }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Welcome & XP Header -->
+<div class="glass-card p-4 mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-7 d-flex align-items-center gap-3">
+      <img src="{{ url_for('static', filename='img/avatars/' + get_avatar(current_user.profile.avatar_key).filename) }}"
+           alt="Avatar" width="72" height="72" class="rounded-4 border border-primary border-opacity-50 p-1 bg-dark">
+      <div>
+        <div class="small text-info fw-semibold">{{ t('dashboard_welcome') }}</div>
+        <h1 class="h3 fw-bold mb-1">{{ current_user.profile.display_name }}</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="badge bg-primary bg-opacity-50">Level {{ data.xp_progress.level }} — {{ data.xp_progress.rank_title }}</span>
+          {% if current_user.is_guest %}
+          <a href="{{ url_for('auth.register') }}" class="badge bg-warning text-dark">Guest Mode — Register to Keep Rank</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="d-flex justify-content-between small mb-1">
+        <span>{{ format_number(data.xp_progress.current_xp) }} XP</span>
+        <span class="text-secondary">{{ format_number(data.xp_progress.xp_needed_for_next) }} XP to Level {{ data.xp_progress.level + 1 }}</span>
+      </div>
+      <div class="wv-progress">
+        <div class="wv-progress-bar h-100" style="width: {{ data.xp_progress.progress_percent }}%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Key Stat Tiles -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="glass-card p-3">
+      <div class="small text-secondary">Current Streak</div>
+      <div class="fs-3 fw-bold text-warning"><i class="bi bi-fire me-1"></i>{{ data.current_streak }}d</div>
+      <div class="small text-secondary">Longest: {{ data.longest_streak }}d</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card p-3">
+      <div class="small text-secondary">Total Games Played</div>
+      <div class="fs-3 fw-bold text-info">{{ format_number(current_user.profile.total_games_played) }}</div>
+      <div class="small text-secondary">Best Score: {{ format_number(current_user.profile.best_single_score) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card p-3">
+      <div class="small text-secondary">Total Victories</div>
+      <div class="fs-3 fw-bold text-success">{{ format_number(current_user.profile.total_victories) }}</div>
+      <div class="small text-secondary">Win Rate: {{ current_user.profile.win_percentage }}%</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card p-3">
+      <div class="small text-secondary">Accuracy</div>
+      <div class="fs-3 fw-bold text-primary">{{ data.accuracy_pct }}%</div>
+      <div class="small text-secondary">Across all rounds</div>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Challenge & Resume Banner -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="glass-card p-4 h-100 border border-primary border-opacity-25">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge bg-primary bg-opacity-25 border border-primary text-info">{{ t('daily_challenge') }}</span>
+        {% if data.daily_challenge %}
+        <span class="small text-secondary">{{ data.daily_challenge.challenge_date.isoformat() }}</span>
+        {% endif %}
+      </div>
+      <h2 class="h4 fw-bold">Today's Featured Wordle &amp; Weekly Arena</h2>
+      <p class="text-secondary small mb-3">Deterministic daily and weekly puzzles shared across all local players. Earn up to 1.75× XP multipliers!</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('games.play_game', slug='wordle', mode='daily') }}" class="btn btn-gradient">Play Daily Wordle</a>
+        <a href="{{ url_for('games.play_game', slug='crossword', mode='weekly') }}" class="btn btn-glass">Play Weekly Crossword</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="glass-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-play-circle text-info me-2"></i>Paused &amp; Active Sessions</h2>
+      {% if data.paused_sessions %}
+      <div class="list-group list-group-flush">
+        {% for sess in data.paused_sessions %}
+        <div class="list-group-item bg-transparent text-light border-secondary border-opacity-25 px-0 d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ sess.game.name }}</strong>
+            <span class="badge {{ difficulty_badge_class(sess.difficulty) }} ms-1">{{ sess.difficulty }}</span>
+            <div class="small text-secondary">{{ sess.mode|title }} • {{ format_duration(sess.elapsed_seconds) }}</div>
+          </div>
+          <a href="{{ url_for('games.play_game', slug=sess.game.slug, resume=sess.session_token) }}" class="btn btn-sm btn-gradient">Resume</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No paused sessions right now. Start any game below and pause anytime to resume later.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Available Game Modes -->
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Available Game Modes</h2>
+    <a href="{{ url_for('main.games_hub') }}" class="btn btn-sm btn-glass">Configure Difficulty</a>
+  </div>
+  <div class="row g-3">
+    {% for g in data.games %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="glass-card glass-card-hover p-3 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi {{ g.icon }} fs-5" style="color: {{ g.accent_color }};"></i>
+            <strong class="text-light">{{ g.name }}</strong>
+          </div>
+          <p class="small text-secondary mb-3">{{ g.tagline }}</p>
+        </div>
+        <a href="{{ url_for('games.play_game', slug=g.slug) }}" class="btn btn-sm btn-glass w-100">Launch</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- History, Achievements & Leaderboard Preview -->
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Game History</h2>
+        <a href="{{ url_for('profile.view') }}" class="small">Full History</a>
+      </div>
+      {% if data.recent_scores %}
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Game</th><th>Score</th><th>Result</th></tr></thead>
+          <tbody>
+            {% for s in data.recent_scores %}
+            <tr>
+              <td>{{ s.game.name }} <span class="badge {{ difficulty_badge_class(s.difficulty) }}">{{ s.difficulty[:3] }}</span></td>
+              <td class="fw-bold text-info">{{ format_number(s.score) }}</td>
+              <td>{% if s.won %}<span class="badge bg-success bg-opacity-25 text-success">Win</span>{% else %}<span class="badge bg-secondary bg-opacity-25 text-secondary">Loss</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">Play your first round to see scores and XP history here.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-3">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Badges</h2>
+        <a href="{{ url_for('achievements.index') }}" class="small">View All</a>
+      </div>
+      {% if data.unlocked_achievements %}
+      <div class="d-flex flex-column gap-2">
+        {% for ua, ach in data.unlocked_achievements %}
+        <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex align-items-center gap-2">
+          <i class="bi {{ ach.icon }} fs-5 tier-{{ ach.tier }}"></i>
+          <div class="small">
+            <div class="fw-semibold">{{ ach.name }}</div>
+            <div class="text-secondary" style="font-size: 0.72rem;">+{{ ach.xp_reward }} XP</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">Win puzzles to unlock Bronze, Silver, Gold, and Obsidian badges!</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Leaderboard Preview</h2>
+        <a href="{{ url_for('leaderboard.index') }}" class="small">Full Board</a>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% for r in data.leaderboard_preview %}
+        <div class="p-2 rounded-3 bg-dark bg-opacity-50 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary bg-opacity-50">#{{ r.rank }}</span>
+            <img src="{{ url_for('static', filename='img/avatars/' + get_avatar(r.avatar_key).filename) }}" width="26" height="26" class="rounded-circle" alt="">
+            <span class="small fw-semibold">{{ r.display_name }}</span>
+          </div>
+          <span class="small text-info fw-bold">{{ r.metric_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

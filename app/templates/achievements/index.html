@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Achievements — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Achievement Vault</h1>
+    <p class="text-secondary small mb-0">Unlock badges across milestones, streaks, mastery, and multi-game exploration.</p>
+  </div>
+  <div class="badge bg-primary bg-opacity-25 border border-primary px-3 py-2 fs-6">
+    Unlocked: {{ unlocked_map|length }} / {{ badges|length }}
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for badge in badges %}
+  {% set unlocked_at = unlocked_map.get(badge.id) %}
+  <div class="col-md-6 col-lg-4 col-xl-3">
+    <div class="glass-card p-4 h-100 {% if unlocked_at %}border border-primary border-opacity-50{% else %}opacity-75{% endif %}">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="rounded-3 p-2 bg-dark bg-opacity-75 border tier-{{ badge.tier }}">
+          <i class="bi {{ badge.icon }} fs-3 tier-{{ badge.tier }}"></i>
+        </div>
+        <span class="badge bg-dark border tier-{{ badge.tier }} text-uppercase">{{ badge.tier }}</span>
+      </div>
+      <h2 class="h5 fw-bold">{{ badge.name }}</h2>
+      <p class="small text-secondary mb-3">{{ badge.description }}</p>
+      <div class="d-flex justify-content-between align-items-center small pt-2 border-top border-secondary border-opacity-25">
+        <span class="text-info fw-semibold">+{{ badge.xp_reward }} XP</span>
+        {% if unlocked_at %}
+        <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Unlocked</span>
+        {% else %}
+        <span class="text-secondary"><i class="bi bi-lock-fill me-1"></i>Locked</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

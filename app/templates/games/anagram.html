@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} — WordVerse{% endblock %}
+{% block content %}
+<div id="anagram-root" data-difficulty="{{ difficulty }}" data-mode="{{ mode }}" data-resume-token="{{ resume_token }}">
+  {% include "partials/game_shell_header.html" %}
+  <div class="glass-card p-4 p-md-5 text-center mx-auto" style="max-width: 720px;">
+    <div class="mb-3">
+      <span id="anagram-stage-badge" class="badge bg-primary bg-opacity-50 px-3 py-2">Word 1</span>
+    </div>
+    <div id="anagram-meta" class="mb-3"></div>
+    <div id="anagram-tiles" class="d-flex justify-content-center flex-wrap gap-2 mb-4"></div>
+    <div id="anagram-answer-box" class="answer-slot-box d-flex align-items-center justify-content-center mb-4">CLICK OR TYPE LETTERS</div>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <button type="button" id="anagram-btn-back" class="btn btn-glass"><i class="bi bi-backspace"></i></button>
+      <button type="button" id="anagram-btn-clear" class="btn btn-glass">Clear</button>
+      <button type="button" id="anagram-btn-submit" class="btn btn-gradient px-4">Submit Word</button>
+      <button type="button" id="anagram-btn-skip" class="btn btn-glass text-warning">Skip</button>
+    </div>
+  </div>
+</div>
+{% include "partials/game_modals.html" %}
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/game_shell.js') }}"></script>
+<script src="{{ url_for('static', filename='js/games/anagram.js') }}"></script>
+{% endblock %}

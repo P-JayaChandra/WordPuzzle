@@ -1,0 +1,1 @@
+"""WordVerse search domain services."""

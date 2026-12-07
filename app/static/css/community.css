@@ -1,0 +1,21 @@
+.community-page { max-width: 1180px; }
+.community-hero { display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:28px; border:1px solid var(--bs-border-color); border-radius:22px; background:linear-gradient(125deg,rgba(88,105,255,.13),rgba(18,194,233,.07)); }
+.community-hero>div:first-child { flex:1 1 280px; }
+.community-kicker { display:block; color:var(--bs-primary); font-size:.72rem; font-weight:800; letter-spacing:.16em; margin-bottom:8px; }
+.community-stat { min-width:90px; text-align:center; padding:12px 16px; border:1px solid var(--bs-border-color); border-radius:15px; background:var(--bs-body-bg); }
+.community-stat strong { display:block; font-size:1.5rem; line-height:1.2; }
+.community-stat span { color:var(--bs-secondary-color); font-size:.75rem; }
+.community-panel { padding:22px; border:1px solid var(--bs-border-color); border-radius:18px; background:var(--bs-body-bg); box-shadow:0 8px 26px rgba(0,0,0,.035); }
+.community-list { display:flex; flex-direction:column; gap:10px; }
+.community-list-item { display:flex; align-items:center; gap:12px; padding:11px; border:1px solid var(--bs-border-color); border-radius:13px; min-width:0; }
+.community-avatar { display:grid; place-items:center; flex:0 0 40px; height:40px; border-radius:50%; color:white; font-weight:800; background:linear-gradient(135deg,#6475ff,#16b9d5); }
+.community-count { display:grid; place-items:center; min-width:30px; height:30px; border-radius:50%; background:rgba(88,105,255,.12); color:var(--bs-primary); font-weight:700; }
+.community-club-card { padding:13px; border:1px solid var(--bs-border-color); border-radius:13px; }
+.community-feed { display:flex; flex-direction:column; gap:15px; }
+.community-feed-item { display:flex; gap:11px; }
+.community-feed-dot { width:10px; height:10px; flex:0 0 10px; margin-top:6px; border-radius:50%; background:var(--bs-primary); box-shadow:0 0 0 4px rgba(88,105,255,.12); }
+.community-post { padding:15px 0; border-top:1px solid var(--bs-border-color); overflow-wrap:anywhere; }
+.community-code { display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-radius:14px; background:var(--bs-body-bg); border:1px dashed var(--bs-primary); }
+.community-code small { color:var(--bs-secondary-color); font-size:.65rem; letter-spacing:.12em; }
+.community-code strong { font-size:1.3rem; letter-spacing:.12em; }
+@media(max-width:575px){.community-hero{padding:20px}.community-panel{padding:16px}.community-list-item{flex-wrap:wrap}.community-list-item form{margin-left:auto}}

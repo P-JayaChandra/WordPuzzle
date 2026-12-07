@@ -1,0 +1,119 @@
+.arcade-shell {
+  max-width:1120px
+}
+.arcade-hero {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:2rem;
+  border:1px solid rgba(148,163,184,.18);
+  border-radius:24px;
+  background:radial-gradient(circle at 85% 20%,rgba(99,102,241,.22),transparent 32%),linear-gradient(135deg,rgba(15,23,42,.96),rgba(30,41,59,.88))
+}
+.arcade-hero h1 span {
+  background:linear-gradient(90deg,#67e8f9,#a78bfa);
+  color:transparent;
+  background-clip:text
+}
+.arcade-eyebrow {
+  font-size:.7rem;
+  letter-spacing:.18em;
+  font-weight:800;
+  color:#67e8f9
+}
+.arcade-mark {
+  font-size:4rem;
+  color:#a5b4fc;
+  opacity:.8
+}
+.arcade-game-card {
+  height:100%;
+  min-height:175px;
+  padding:1.25rem;
+  border:1px solid rgba(148,163,184,.2);
+  border-radius:18px;
+  background:rgba(15,23,42,.72);
+  color:inherit;
+  transition:transform .18s,border-color .18s,background .18s
+}
+.arcade-game-card:hover,.arcade-game-card:focus-visible {
+  transform:translateY(-3px);
+  border-color:#818cf8;
+  background:rgba(30,41,59,.95)
+}
+.arcade-icon {
+  display:inline-grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  background:rgba(99,102,241,.18);
+  color:#a5b4fc;
+  font-size:1.25rem
+}
+.arcade-play {
+  color:#67e8f9
+}
+.arcade-panel {
+  padding:1.5rem;
+  border:1px solid rgba(148,163,184,.22);
+  border-radius:22px;
+  background:rgba(15,23,42,.78)
+}
+.arcade-prompt {
+  font-size:1.15rem;
+  font-weight:650;
+  line-height:1.55
+}
+.arcade-answer {
+  max-width:560px;
+  background:rgba(2,6,23,.55);
+  border:1px solid rgba(148,163,184,.35);
+  color:#f8fafc
+}
+.arcade-answer:focus {
+  background:rgba(2,6,23,.75);
+  color:#fff;
+  border-color:#818cf8;
+  box-shadow:0 0 0 .2rem rgba(129,140,248,.15)
+}
+.arcade-choice {
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  padding:.7rem 1rem;
+  margin:.25rem;
+  border:1px solid rgba(148,163,184,.3);
+  border-radius:12px;
+  background:rgba(30,41,59,.7);
+  color:inherit
+}
+.arcade-choice input {
+  accent-color:#818cf8
+}
+.arcade-feedback {
+  min-height:1.6rem;
+  color:#67e8f9
+}
+.arcade-word {
+  font:700 clamp(1.5rem,5vw,2.5rem)/1.2 ui-monospace,monospace;
+  letter-spacing:.2em;
+  color:#c4b5fd
+}
+.arcade-inline-note {
+  font-size:.85rem;
+  color:#94a3b8
+}
+@media(max-width:600px) {
+  .arcade-hero {
+  padding:1.3rem
+}
+.arcade-mark {
+  font-size:2.4rem
+}
+.arcade-panel {
+  padding:1rem
+}
+
+}
+

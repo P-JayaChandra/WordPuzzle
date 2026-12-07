@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} — WordVerse{% endblock %}
+{% block content %}
+<div id="cw-root" data-difficulty="{{ difficulty }}" data-mode="{{ mode }}" data-resume-token="{{ resume_token }}">
+  {% include "partials/game_shell_header.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="glass-card p-3 p-md-4 text-center overflow-auto">
+        <div id="cw-grid" class="cw-grid mb-3"></div>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <button type="button" id="cw-btn-check" class="btn btn-glass"><i class="bi bi-check2-circle me-1"></i>Check Squares</button>
+          <button type="button" id="cw-btn-submit" class="btn btn-gradient"><i class="bi bi-send-check me-1"></i>Submit Crossword</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="glass-card p-4 mb-3">
+        <h2 class="h6 fw-bold text-info text-uppercase mb-2">Across</h2>
+        <div id="cw-across-list" class="d-flex flex-column gap-1"></div>
+      </div>
+      <div class="glass-card p-4">
+        <h2 class="h6 fw-bold text-info text-uppercase mb-2">Down</h2>
+        <div id="cw-down-list" class="d-flex flex-column gap-1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% include "partials/game_modals.html" %}
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/game_shell.js') }}"></script>
+<script src="{{ url_for('static', filename='js/games/crossword.js') }}"></script>
+{% endblock %}

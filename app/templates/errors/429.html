@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Too Many Requests — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-5 text-center mx-auto my-5" style="max-width: 540px;">
+  <div class="display-1 fw-bold text-warning">429</div>
+  <h1 class="h3 fw-bold mt-2">Rate Limit Reached</h1>
+  <p class="text-secondary">Please wait briefly before retrying authentication.</p>
+  <a href="{{ url_for('auth.login') }}" class="btn btn-glass mt-2">Return to Sign In</a>
+</div>
+{% endblock %}

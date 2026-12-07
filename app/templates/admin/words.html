@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Manage Words — WordVerse Admin{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Offline Word Lexicon</h1>
+{% include "partials/admin_nav.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Add New Word</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <div class="mb-2">
+          <label class="form-label small">Word (3–24 letters)</label>
+          <input type="text" name="word" class="form-control form-control-sm wv-input" required>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small">Difficulty</label>
+            <select name="difficulty" class="form-select form-select-sm wv-input">
+              {% for d in difficulties %}<option value="{{ d }}">{{ d|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small">Category</label>
+            <select name="category_id" class="form-select form-select-sm wv-input">
+              {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Part of Speech</label>
+          <input type="text" name="part_of_speech" class="form-control form-control-sm wv-input" value="noun">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Meaning</label>
+          <textarea name="meaning" rows="2" class="form-control form-control-sm wv-input" required></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Synonyms (comma separated)</label>
+          <input type="text" name="synonyms" class="form-control form-control-sm wv-input">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Antonyms (comma separated)</label>
+          <input type="text" name="antonyms" class="form-control form-control-sm wv-input">
+        </div>
+        <button type="submit" class="btn btn-gradient w-100">Add Word</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="glass-card p-4">
+      <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm wv-input w-auto" placeholder="Search word">
+        <select name="difficulty" class="form-select form-select-sm wv-input w-auto">
+          <option value="">All Difficulties</option>
+          {% for d in difficulties %}<option value="{{ d }}" {% if diff_filter == d %}selected{% endif %}>{{ d|title }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-gradient">Filter</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-3">
+          <thead><tr><th>Word</th><th>Len</th><th>Difficulty</th><th>Meaning</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for w in words %}
+            <tr>
+              <td class="fw-bold text-info">{{ w.text }}</td>
+              <td>{{ w.length }}</td>
+              <td><span class="badge {{ difficulty_badge_class(w.difficulty) }}">{{ w.difficulty }}</span></td>
+              <td class="small">{{ w.meaning[:90] }}</td>
+              <td>
+                <form method="post" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="word_id" value="{{ w.id }}">
+                  <button type="submit" class="btn btn-sm btn-glass text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if pagination.pages > 1 %}
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if pagination.has_prev %}<li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="{{ url_for('admin.words', page=pagination.prev_num, q=search, difficulty=diff_filter) }}">Prev</a></li>{% endif %}
+          <li class="page-item disabled"><span class="page-link bg-dark text-secondary border-secondary">Page {{ pagination.page }} / {{ pagination.pages }}</span></li>
+          {% if pagination.has_next %}<li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="{{ url_for('admin.words', page=pagination.next_num, q=search, difficulty=diff_filter) }}">Next</a></li>{% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Platform Analytics — WordVerse{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h1 class="h2 fw-bold mb-1"><i class="bi bi-graph-up-arrow text-info me-2"></i>Platform Analytics</h1>
+  <p class="text-secondary small mb-0">First-party reporting calculated from WordVerse's local SQLite records.</p>
+</div>
+{% include "partials/admin_nav.html" %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div class="btn-group btn-group-sm" role="group" aria-label="Analytics period">
+    {% for option in [7, 14, 30, 90, 365] %}
+    <a class="btn {% if period == option %}btn-gradient{% else %}btn-glass{% endif %}" href="{{ url_for('admin.analytics', days=option) }}">{{ option }}d</a>
+    {% endfor %}
+  </div>
+  <a class="btn btn-sm btn-glass" href="{{ url_for('admin.analytics_export', days=period) }}"><i class="bi bi-download me-1"></i>Export game report</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value, suffix in [('Game rounds', report.plays, ''), ('Active players', report.active_players, ''), ('New accounts', report.new_users, ''), ('Win rate', report.win_rate, '%'), ('Average accuracy', report.avg_accuracy, '%'), ('Average score', report.avg_score, '')] %}
+  <div class="col-6 col-lg-2"><div class="glass-card p-3 h-100"><div class="small text-secondary">{{ label }}</div><div class="fs-3 fw-bold text-info">{{ value }}{{ suffix }}</div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold">Daily game activity</h2>
+      <p class="small text-secondary">Rounds completed per day · {{ report.start_date }} to {{ report.end_date }}</p>
+      <div class="d-flex align-items-end gap-1" style="height:190px" role="img" aria-label="Daily completed rounds bar chart">
+        {% set peak = report.series.plays|max if report.series.plays else 0 %}
+        {% for value in report.series.plays %}
+        <div class="flex-fill rounded-top bg-info bg-opacity-75" title="{{ report.series.labels[loop.index0] }}: {{ value }} rounds" style="height:{{ (value * 100 / peak) if peak else 2 }}%; min-height:3px"></div>
+        {% endfor %}
+      </div>
+      <div class="d-flex justify-content-between small text-secondary mt-2"><span>{{ report.series.labels[0] if report.series.labels else '' }}</span><span>{{ report.series.labels[-1] if report.series.labels else '' }}</span></div>
+    </section>
+    <section class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Game mode performance</h2>
+      <div class="table-responsive"><table class="table table-sm wv-table align-middle">
+        <thead><tr><th>Game</th><th>Plays</th><th>Wins</th><th>Avg score</th><th>Accuracy</th><th>Avg seconds</th></tr></thead>
+        <tbody>{% for row in report.games %}
+          <tr><td class="fw-semibold">{{ row.name }}</td><td>{{ row.plays }}</td><td>{{ row.wins }}</td><td>{{ row.avg_score }}</td><td>{{ row.avg_accuracy }}%</td><td>{{ row.avg_duration }}</td></tr>
+        {% else %}<tr><td colspan="6" class="text-secondary">No rounds in this period.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    <section class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Difficulty distribution</h2>
+      <div class="table-responsive"><table class="table table-sm wv-table"><thead><tr><th>Difficulty</th><th>Rounds</th><th>Average score</th></tr></thead>
+      <tbody>{% for row in report.difficulties %}<tr><td class="text-capitalize">{{ row.name }}</td><td>{{ row.plays }}</td><td>{{ row.avg_score }}</td></tr>{% else %}<tr><td colspan="3" class="text-secondary">No difficulty data.</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    <section class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Top players by earned XP</h2>
+      {% for player in report.top_players %}
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25">
+        <div><strong>{{ loop.index }}. {{ player.username }}</strong><div class="small text-secondary">{{ player.plays }} rounds · {{ player.accuracy }}% accuracy</div></div>
+        <span class="text-info fw-bold">{{ player.xp }} XP</span>
+      </div>
+      {% else %}<p class="small text-secondary mb-0">No player scores in this period.</p>{% endfor %}
+    </section>
+    <section class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-2">Administrative activity</h2>
+      <div class="display-6 fw-bold text-warning">{{ audit.total }}</div>
+      <p class="small text-secondary">Logged admin actions in selected period</p>
+      {% for item in audit.actions %}
+      <div class="d-flex justify-content-between small py-1"><span>{{ item.action }}</span><strong>{{ item.total }}</strong></div>
+      {% else %}<p class="small text-secondary">No admin actions recorded.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

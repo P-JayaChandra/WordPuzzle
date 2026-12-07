@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — WordVerse Admin{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">User Management</h1>
+{% include "partials/admin_nav.html" %}
+
+<div class="glass-card p-4">
+  <form method="get" class="d-flex gap-2 mb-3" style="max-width: 420px;">
+    <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm wv-input" placeholder="Search username or email">
+    <button type="submit" class="btn btn-sm btn-gradient">Search</button>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sm wv-table align-middle mb-0">
+      <thead><tr><th>ID</th><th>User</th><th>Role</th><th>XP / Level</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u, p in user_rows %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>
+            <div class="fw-semibold">{{ u.username }} {% if u.is_guest %}<span class="badge bg-secondary">Guest</span>{% endif %}</div>
+            <div class="small text-secondary">{{ u.email }}</div>
+          </td>
+          <td><span class="badge bg-primary bg-opacity-25 text-info">{{ u.role }}</span></td>
+          <td>{{ format_number(p.xp if p else 0) }} XP (Lv.{{ p.level if p else 1 }})</td>
+          <td>{% if u.is_active_account %}<span class="badge bg-success bg-opacity-25 text-success">Active</span>{% else %}<span class="badge bg-danger bg-opacity-25 text-danger">Disabled</span>{% endif %}</td>
+          <td class="d-flex flex-wrap gap-1">
+            <form method="post" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="toggle_active">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn btn-sm btn-glass">{% if u.is_active_account %}Disable{% else %}Enable{% endif %}</button>
+            </form>
+            {% if not u.is_guest %}
+            <form method="post" class="d-inline d-flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="change_role">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <select name="role" class="form-select form-select-sm w-auto">
+                <option value="player" {% if u.role == 'player' %}selected{% endif %}>player</option>
+                <option value="moderator" {% if u.role == 'moderator' %}selected{% endif %}>moderator</option>
+                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-glass">Set</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

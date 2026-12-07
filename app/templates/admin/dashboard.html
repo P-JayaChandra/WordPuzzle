@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — WordVerse{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h1 class="h2 fw-bold mb-1"><i class="bi bi-shield-lock-fill text-warning me-2"></i>WordVerse Admin Command Center</h1>
+  <p class="text-secondary small mb-0">Monitor platform analytics, moderate users, curate the offline lexicon, and export CSV reports.</p>
+</div>
+{% include "partials/admin_nav.html" %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="glass-card p-3"><div class="small text-secondary">Registered Users</div><div class="fs-3 fw-bold text-info">{{ format_number(overview.total_users) }}</div><div class="small text-secondary">Guests: {{ format_number(overview.total_guests) }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="glass-card p-3"><div class="small text-secondary">Active Offline Words</div><div class="fs-3 fw-bold text-primary">{{ format_number(overview.total_words) }}</div><div class="small text-secondary">Categories: {{ overview.total_categories }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="glass-card p-3"><div class="small text-secondary">Rounds Played</div><div class="fs-3 fw-bold text-success">{{ format_number(overview.total_games_played) }}</div><div class="small text-secondary">Win Rate: {{ overview.global_win_rate }}%</div></div></div>
+  <div class="col-6 col-lg-3"><div class="glass-card p-3"><div class="small text-secondary">Last 7 Days</div><div class="fs-3 fw-bold text-warning">{{ format_number(overview.recent_rounds_7d) }}</div><div class="small text-secondary">Announcements: {{ overview.active_announcements }}</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="glass-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Game Mode Analytics</h2>
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Game</th><th>Plays</th><th>Wins</th><th>Avg Score</th><th>Avg Time</th></tr></thead>
+          <tbody>
+            {% for row in overview.per_game %}
+            <tr>
+              <td class="fw-semibold">{{ row.name }}</td>
+              <td>{{ row.plays }}</td>
+              <td>{{ row.wins }}</td>
+              <td class="text-info">{{ format_number(row.avg_score) }}</td>
+              <td>{{ format_duration(row.avg_time) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Recent Player Activity</h2>
+      {% if recent_activity %}
+      <div class="table-responsive">
+        <table class="table table-sm wv-table align-middle mb-0">
+          <thead><tr><th>Player</th><th>Game</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for sc, usr, gm in recent_activity %}
+            <tr>
+              <td>{{ usr.username }}</td>
+              <td>{{ gm.name }}</td>
+              <td class="text-info fw-bold">{{ format_number(sc.score) }}</td>
+              <td>{% if sc.won %}<span class="badge bg-success bg-opacity-25 text-success">Win</span>{% else %}<span class="badge bg-secondary bg-opacity-25 text-secondary">Loss</span>{% endif %}</td>
+              <td class="small text-secondary">{{ format_datetime_short(sc.created_at) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No game activity recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Recent Admin Audit Logs</h2>
+      {% if recent_logs %}
+      <div class="d-flex flex-column gap-2">
+        {% for log in recent_logs %}
+        <div class="p-2 rounded-3 bg-dark bg-opacity-50 small">
+          <div class="d-flex justify-content-between">
+            <strong class="text-info">{{ log.action }}</strong>
+            <span class="text-secondary">{{ format_datetime_short(log.created_at) }}</span>
+          </div>
+          <div class="text-secondary">{{ log.target_type }} #{{ log.target_id or '—' }} {{ log.details }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No admin changes logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

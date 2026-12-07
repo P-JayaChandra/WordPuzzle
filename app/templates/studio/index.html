@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Puzzle Creator Studio — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <h1 class="h2 fw-bold mb-1">Custom Puzzle Creator Studio</h1>
+  <p class="text-secondary small mb-0">Design your own Wordle, Word Search, Anagram, or Scramble pack and play it immediately offline.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Create Custom Puzzle</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small">Title</label>
+          <input type="text" name="title" class="form-control wv-input" placeholder="e.g. Space Explorer Pack" required minlength="3">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small">Game Mode</label>
+            <select name="game_slug" class="form-select wv-input">
+              {% for sg in studio_games %}<option value="{{ sg }}">{{ sg.replace('_', ' ')|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small">Difficulty</label>
+            <select name="difficulty" class="form-select wv-input">
+              {% for d in difficulties %}<option value="{{ d }}">{{ d|title }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Description</label>
+          <input type="text" name="description" class="form-control wv-input" placeholder="Optional theme note">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Words (comma separated; 1 five-letter dictionary word for Wordle, 3+ words for others)</label>
+          <textarea name="words" rows="3" class="form-control wv-input" placeholder="COMET, ORBIT, NEBULA, GALAXY" required></textarea>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" name="is_public" id="studio_pub" checked>
+          <label class="form-check-label small" for="studio_pub">Share publicly in Community Studio</label>
+        </div>
+        <button type="submit" class="btn btn-gradient w-100">Publish Custom Puzzle</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="glass-card p-4">
+      <h2 class="h5 fw-bold mb-3">Community &amp; Personal Custom Packs</h2>
+      {% if puzzles %}
+      <div class="row g-3">
+        {% for p in puzzles %}
+        <div class="col-md-6">
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge bg-primary bg-opacity-25 text-info">{{ p.game_slug.replace('_', ' ')|title }}</span>
+                <span class="badge {{ difficulty_badge_class(p.difficulty) }}">{{ p.difficulty }}</span>
+              </div>
+              <h3 class="h6 fw-bold mb-1">{{ p.title }}</h3>
+              <p class="small text-secondary mb-2">{{ p.description or "Custom player challenge" }}</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+              <span class="small text-secondary">by @{{ p.creator.username }} • {{ p.plays_count }} plays</span>
+              <a href="{{ url_for('studio.play_custom', puzzle_id=p.id) }}" class="btn btn-sm btn-gradient">Play</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No custom puzzles published yet. Create the first pack on the left!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

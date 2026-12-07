@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}SM-2 Study Studio — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Spaced-Repetition Vocabulary Studio</h1>
+    <p class="text-secondary small mb-0">Offline SM-2 scheduling adapts review intervals based on how confidently you recall each word.</p>
+  </div>
+  <form method="post" action="{{ url_for('study.enroll') }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="difficulty" class="form-select form-select-sm w-auto">
+      <option value="">Any Difficulty</option>
+      {% for d in difficulties %}<option value="{{ d }}">{{ d|title }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-gradient">+ Add 10 Words</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-4"><div class="glass-card p-3 text-center"><div class="small text-secondary">Deck Size</div><div class="fs-3 fw-bold text-info">{{ summary.total_cards }}</div></div></div>
+  <div class="col-4"><div class="glass-card p-3 text-center"><div class="small text-secondary">Due Now</div><div class="fs-3 fw-bold text-warning">{{ summary.due_count }}</div></div></div>
+  <div class="col-4"><div class="glass-card p-3 text-center"><div class="small text-secondary">Mastered</div><div class="fs-3 fw-bold text-success">{{ summary.mastered_count }}</div></div></div>
+</div>
+
+{% if next_card %}
+<div class="glass-card p-4 p-md-5 text-center mx-auto mb-4" style="max-width: 680px;">
+  <span class="badge {{ difficulty_badge_class(next_card.word.difficulty) }} mb-2">{{ next_card.word.difficulty }} • {{ next_card.word.part_of_speech }}</span>
+  <h2 class="display-5 fw-bold text-info mb-3" style="letter-spacing: 0.1em;">{{ next_card.word.text }}</h2>
+
+  <button type="button" class="btn btn-glass mb-3" onclick="document.getElementById('study-reveal').classList.toggle('d-none')">
+    <i class="bi bi-eye me-1"></i>Reveal Meaning &amp; Examples
+  </button>
+
+  <div id="study-reveal" class="d-none p-4 rounded-4 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-start mb-4">
+    <p class="mb-2"><strong>Meaning:</strong> {{ next_card.word.meaning }}</p>
+    {% if next_card.word.example_sentence %}<p class="small text-secondary fst-italic mb-2">"{{ next_card.word.example_sentence }}"</p>{% endif %}
+    {% if next_synonyms %}<div class="small text-success">Synonyms: {{ next_synonyms|join(', ') }}</div>{% endif %}
+    {% if next_antonyms %}<div class="small text-warning">Antonyms: {{ next_antonyms|join(', ') }}</div>{% endif %}
+  </div>
+
+  <div class="small text-secondary mb-2">Rate your recall to schedule the next review:</div>
+  <form method="post" action="{{ url_for('study.review', card_id=next_card.id) }}" class="d-flex justify-content-center flex-wrap gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" name="quality" value="1" class="btn btn-sm btn-outline-danger">Again (1d)</button>
+    <button type="submit" name="quality" value="3" class="btn btn-sm btn-outline-warning">Hard</button>
+    <button type="submit" name="quality" value="4" class="btn btn-sm btn-outline-info">Good</button>
+    <button type="submit" name="quality" value="5" class="btn btn-sm btn-gradient">Easy</button>
+  </form>
+</div>
+{% else %}
+<div class="glass-card p-5 text-center mb-4">
+  <i class="bi bi-check2-all display-4 text-success mb-2 d-block"></i>
+  <h2 class="h4 fw-bold">You're All Caught Up!</h2>
+  <p class="text-secondary small mb-0">Add 10 more words above or browse the Dictionary Explorer to expand your deck.</p>
+</div>
+{% endif %}
+{% endblock %}

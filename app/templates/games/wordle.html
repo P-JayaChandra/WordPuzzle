@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} — WordVerse{% endblock %}
+{% block content %}
+<div id="wordle-root" data-difficulty="{{ difficulty }}" data-mode="{{ mode }}" data-resume-token="{{ resume_token }}">
+  {% include "partials/game_shell_header.html" %}
+  <div class="glass-card p-4">
+    <div id="wordle-board" class="wordle-board"></div>
+    <div class="text-center mt-3" id="wordle-hint-tray"></div>
+    <div id="wordle-keyboard" class="wv-keyboard"></div>
+  </div>
+</div>
+{% include "partials/game_modals.html" %}
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/game_shell.js') }}"></script>
+<script src="{{ url_for('static', filename='js/games/wordle.js') }}"></script>
+{% endblock %}

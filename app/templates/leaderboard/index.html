@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Hall of Fame &amp; Leaderboards</h1>
+      <p class="text-secondary small mb-0">Live SQLite rankings across Global, Weekly, Monthly, and Friends circles.</p>
+    </div>
+    {% if my_rank %}
+    <div class="px-3 py-2 rounded-3 bg-primary bg-opacity-25 border border-primary">
+      <span class="small text-info">Your Standing:</span>
+      <strong class="ms-1">#{{ my_rank.rank }} ({{ my_rank.metric_display }})</strong>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-2 mt-3">
+    <div class="col-md-6 d-flex flex-wrap gap-2">
+      {% for p_key, p_label in [('global', 'Global'), ('weekly', 'Weekly'), ('monthly', 'Monthly'), ('friends', 'Friends')] %}
+      <a href="{{ url_for('leaderboard.index', period=p_key, metric=metric) }}"
+         class="btn btn-sm {% if period == p_key %}btn-gradient{% else %}btn-glass{% endif %}">{{ p_label }}</a>
+      {% endfor %}
+    </div>
+    <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+      {% for m_key, m_label in [('xp', 'Highest XP'), ('score', 'Total Score'), ('win_rate', 'Win %'), ('streak', 'Longest Streak')] %}
+      <a href="{{ url_for('leaderboard.index', period=period, metric=m_key) }}"
+         class="btn btn-sm {% if metric == m_key %}btn-gradient{% else %}btn-glass{% endif %}">{{ m_label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="glass-card p-4">
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table wv-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Player</th>
+          <th>Title</th>
+          <th>Played</th>
+          <th>Wins</th>
+          <th>Win %</th>
+          <th>Streak</th>
+          <th>Metric</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr {% if current_user.is_authenticated and r.user_id == current_user.id %}class="table-active"{% endif %}>
+          <td class="fw-bold">{% if r.rank <= 3 %}<i class="bi bi-trophy-fill text-warning me-1"></i>{% endif %}#{{ r.rank }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <img src="{{ url_for('static', filename='img/avatars/' + get_avatar(r.avatar_key).filename) }}" width="32" height="32" class="rounded-circle" alt="">
+              <div>
+                <div class="fw-semibold">{{ r.display_name }}</div>
+                <div class="small text-secondary">@{{ r.username }} • Lv.{{ r.level }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge bg-primary bg-opacity-25 text-info">{{ r.rank_title }}</span></td>
+          <td>{{ r.games_played }}</td>
+          <td>{{ r.victories }}</td>
+          <td>{{ r.win_percentage }}%</td>
+          <td>{{ r.longest_streak }}d</td>
+          <td class="fw-bold text-info">{{ r.metric_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-secondary mb-0">No ranked players match this filter yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

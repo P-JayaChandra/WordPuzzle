@@ -1,0 +1,178 @@
+[
+  {
+    "code": "first_victory",
+    "name": "First Breakthrough",
+    "description": "Win your very first puzzle in any WordVerse game mode.",
+    "category": "milestone",
+    "icon": "bi-stars",
+    "tier": "bronze",
+    "xp_reward": 75,
+    "criteria_type": "total_victories",
+    "criteria_value": 1
+  },
+  {
+    "code": "five_wins",
+    "name": "Rising Wordsmith",
+    "description": "Achieve 5 victories across any WordVerse game modes.",
+    "category": "milestone",
+    "icon": "bi-award",
+    "tier": "bronze",
+    "xp_reward": 120,
+    "criteria_type": "total_victories",
+    "criteria_value": 5
+  },
+  {
+    "code": "twenty_five_wins",
+    "name": "Lexicon Champion",
+    "description": "Achieve 25 victories across WordVerse puzzles.",
+    "category": "milestone",
+    "icon": "bi-trophy-fill",
+    "tier": "silver",
+    "xp_reward": 300,
+    "criteria_type": "total_victories",
+    "criteria_value": 25
+  },
+  {
+    "code": "hundred_wins",
+    "name": "Grandmaster of Letters",
+    "description": "Reach 100 total puzzle victories.",
+    "category": "milestone",
+    "icon": "bi-gem",
+    "tier": "platinum",
+    "xp_reward": 1000,
+    "criteria_type": "total_victories",
+    "criteria_value": 100
+  },
+  {
+    "code": "streak_3",
+    "name": "Three-Day Spark",
+    "description": "Maintain a 3-day daily play streak.",
+    "category": "streak",
+    "icon": "bi-fire",
+    "tier": "bronze",
+    "xp_reward": 100,
+    "criteria_type": "longest_streak",
+    "criteria_value": 3
+  },
+  {
+    "code": "streak_7",
+    "name": "Weekly Flame",
+    "description": "Maintain a 7-day consecutive daily streak.",
+    "category": "streak",
+    "icon": "bi-fire",
+    "tier": "silver",
+    "xp_reward": 250,
+    "criteria_type": "longest_streak",
+    "criteria_value": 7
+  },
+  {
+    "code": "streak_30",
+    "name": "Eternal Scholar",
+    "description": "Maintain a 30-day daily streak.",
+    "category": "streak",
+    "icon": "bi-lightning-charge-fill",
+    "tier": "gold",
+    "xp_reward": 750,
+    "criteria_type": "longest_streak",
+    "criteria_value": 30
+  },
+  {
+    "code": "xp_1000",
+    "name": "Apprentice Scribe",
+    "description": "Accumulate 1,000 total XP.",
+    "category": "progression",
+    "icon": "bi-bar-chart-steps",
+    "tier": "bronze",
+    "xp_reward": 100,
+    "criteria_type": "xp",
+    "criteria_value": 1000
+  },
+  {
+    "code": "xp_5000",
+    "name": "Master Linguist",
+    "description": "Accumulate 5,000 total XP.",
+    "category": "progression",
+    "icon": "bi-mortarboard-fill",
+    "tier": "gold",
+    "xp_reward": 400,
+    "criteria_type": "xp",
+    "criteria_value": 5000
+  },
+  {
+    "code": "xp_20000",
+    "name": "WordVerse Legend",
+    "description": "Accumulate 20,000 total XP.",
+    "category": "progression",
+    "icon": "bi-crown-fill",
+    "tier": "obsidian",
+    "xp_reward": 1200,
+    "criteria_type": "xp",
+    "criteria_value": 20000
+  },
+  {
+    "code": "high_score_500",
+    "name": "Sharp Scorer",
+    "description": "Score at least 500 points in a single puzzle round.",
+    "category": "performance",
+    "icon": "bi-bullseye",
+    "tier": "silver",
+    "xp_reward": 180,
+    "criteria_type": "best_single_score",
+    "criteria_value": 500
+  },
+  {
+    "code": "high_score_1000",
+    "name": "Perfectionist",
+    "description": "Score at least 1,000 points in a single puzzle round.",
+    "category": "performance",
+    "icon": "bi-patch-check-fill",
+    "tier": "gold",
+    "xp_reward": 450,
+    "criteria_type": "best_single_score",
+    "criteria_value": 1000
+  },
+  {
+    "code": "all_rounder",
+    "name": "Octagon Explorer",
+    "description": "Play at least 1 round in all 8 WordVerse game modes.",
+    "category": "exploration",
+    "icon": "bi-compass-fill",
+    "tier": "gold",
+    "xp_reward": 500,
+    "criteria_type": "distinct_games_played",
+    "criteria_value": 8
+  },
+  {
+    "code": "daily_conqueror",
+    "name": "Daily Conqueror",
+    "description": "Win a Daily Challenge puzzle.",
+    "category": "challenge",
+    "icon": "bi-calendar-check-fill",
+    "tier": "silver",
+    "xp_reward": 200,
+    "criteria_type": "daily_wins",
+    "criteria_value": 1
+  },
+  {
+    "code": "expert_victor",
+    "name": "Expert Tactician",
+    "description": "Win a puzzle on Expert difficulty.",
+    "category": "mastery",
+    "icon": "bi-shield-shaded",
+    "tier": "gold",
+    "xp_reward": 350,
+    "criteria_type": "expert_wins",
+    "criteria_value": 1
+  },
+  {
+    "code": "no_hint_purist",
+    "name": "Pure Intuition",
+    "description": "Win 10 puzzles without using any hints.",
+    "category": "mastery",
+    "icon": "bi-eye-fill",
+    "tier": "silver",
+    "xp_reward": 250,
+    "criteria_type": "no_hint_wins",
+    "criteria_value": 10
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "title": "Welcome to WordVerse!",
+    "message": "All 8 puzzle arenas are open offline — tackle today's Daily Challenge to start your streak and climb the global leaderboard.",
+    "severity": "info"
+  },
+  {
+    "title": "Weekly Challenge Bonus Active",
+    "message": "Complete Weekly Challenges across Wordle, Crossword, and Vocabulary Quiz for extra XP multipliers.",
+    "severity": "event"
+  }
+]

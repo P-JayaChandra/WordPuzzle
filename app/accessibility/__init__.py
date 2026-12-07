@@ -1,0 +1,1 @@
+"""WordVerse accessibility domain services."""

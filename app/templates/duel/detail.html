@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Duel #{{ duel.duel_code }} — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <span class="badge bg-primary bg-opacity-25 text-info mb-1">Duel #{{ duel.duel_code }} • Seed {{ duel.seed_value }}</span>
+    <h1 class="h3 fw-bold mb-0">{{ duel.player1_name }} vs {{ duel.player2_name }}</h1>
+    <div class="small text-secondary">{{ duel.game_slug.replace('_', ' ')|title }} • {{ duel.difficulty|title }}</div>
+  </div>
+  {% if duel.status == 'completed' %}
+  <div class="px-4 py-2 rounded-4 bg-success bg-opacity-25 border border-success text-center">
+    <div class="small text-success">Duel Winner</div>
+    <div class="h5 fw-bold mb-0">{{ duel.winner_name }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="glass-card p-4 text-center h-100">
+      <h2 class="h4 fw-bold text-info">{{ duel.player1_name }}</h2>
+      <div class="display-5 fw-bold my-2">{{ format_number(duel.player1_score) }}</div>
+      <div class="small text-secondary mb-3">Time: {{ format_duration(duel.player1_time) }}</div>
+      {% if duel.status == 'active' and duel.current_turn == 1 %}
+      <form method="post" action="{{ url_for('duel.start_turn', duel_code=duel.duel_code, player_num=1) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-gradient">Play Player 1 Turn</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="glass-card p-4 text-center h-100">
+      <h2 class="h4 fw-bold text-primary">{{ duel.player2_name }}</h2>
+      <div class="display-5 fw-bold my-2">{{ format_number(duel.player2_score) }}</div>
+      <div class="small text-secondary mb-3">Time: {{ format_duration(duel.player2_time) }}</div>
+      {% if duel.status == 'active' and duel.current_turn == 2 %}
+      <form method="post" action="{{ url_for('duel.start_turn', duel_code=duel.duel_code, player_num=2) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-gradient">Play Player 2 Turn</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if duel.status == 'active' %}
+<div class="glass-card p-4 mt-4">
+  <h3 class="h6 fw-bold mb-3">Record Turn Result Manually (or after finishing the seeded round)</h3>
+  <form method="post" action="{{ url_for('duel.record_score', duel_code=duel.duel_code) }}" class="row g-2 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3">
+      <label class="form-label small">Player</label>
+      <select name="player_num" class="form-select wv-input">
+        <option value="1" {% if duel.current_turn == 1 %}selected{% endif %}>1 — {{ duel.player1_name }}</option>
+        <option value="2" {% if duel.current_turn == 2 %}selected{% endif %}>2 — {{ duel.player2_name }}</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Score</label>
+      <input type="number" name="score" class="form-control wv-input" value="0" min="0" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Time (seconds)</label>
+      <input type="number" name="duration_seconds" class="form-control wv-input" value="30" min="0" required>
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-gradient">Save Turn Score</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Community · {{ app_name }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}">
+{% endblock %}
+{% block content %}
+<section class="container py-4 community-page">
+  <div class="community-hero mb-4">
+    <div>
+      <span class="community-kicker">WORDVERSE SOCIAL</span>
+      <h1 class="display-6 fw-bold mb-2">Your word-loving community</h1>
+      <p class="mb-0 text-secondary">Find friends, build a club, and share your puzzle journey.</p>
+    </div>
+    <div class="community-stat"><strong>{{ friends|length }}</strong><span>Friends</span></div>
+    <div class="community-stat"><strong>{{ incoming|length }}</strong><span>Requests</span></div>
+    <div class="community-stat"><strong>{{ memberships|length }}</strong><span>Clubs</span></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="community-panel mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div><h2 class="h4 mb-1">Find players</h2><p class="small text-secondary mb-0">Search by username or display name.</p></div>
+        </div>
+        <form method="get" action="{{ url_for('social.index') }}" class="d-flex gap-2">
+          <input class="form-control" type="search" name="q" value="{{ term }}" minlength="2" maxlength="40" placeholder="Search players..." aria-label="Search players">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        {% if term %}
+          <div class="community-list mt-3">
+            {% for player in players %}
+              <div class="community-list-item">
+                <div class="community-avatar">{{ (player.profile.display_name if player.profile else player.username)[:1]|upper }}</div>
+                <div class="flex-grow-1"><strong>{{ player.profile.display_name if player.profile else player.username }}</strong><div class="small text-secondary">@{{ player.username }}</div></div>
+                <form method="post" action="{{ url_for('social.friend_request', target_id=player.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-primary" type="submit">Add friend</button>
+                </form>
+              </div>
+            {% else %}
+              <p class="small text-secondary mt-3 mb-0">No matching players found. Try another search.</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="community-panel mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div><h2 class="h4 mb-1">Friend requests</h2><p class="small text-secondary mb-0">Review incoming invitations.</p></div>
+          <span class="community-count">{{ incoming|length }}</span>
+        </div>
+        <div class="community-list">
+          {% for item in incoming %}
+            <div class="community-list-item">
+              <div class="community-avatar">{{ (item.user.profile.display_name if item.user.profile else item.user.username)[:1]|upper }}</div>
+              <div class="flex-grow-1"><strong>{{ item.user.profile.display_name if item.user.profile else item.user.username }}</strong><div class="small text-secondary">@{{ item.user.username }}</div></div>
+              <div class="d-flex gap-2">
+                <form method="post" action="{{ url_for('social.friend_respond', request_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="decision" value="accept"><button class="btn btn-sm btn-success" type="submit">Accept</button></form>
+                <form method="post" action="{{ url_for('social.friend_respond', request_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="decision" value="decline"><button class="btn btn-sm btn-outline-secondary" type="submit">Decline</button></form>
+              </div>
+            </div>
+          {% else %}
+            <p class="text-secondary small mb-0">You're all caught up. New requests will appear here.</p>
+          {% endfor %}
+        </div>
+        {% if outgoing %}
+          <hr class="border-secondary-subtle">
+          <h3 class="h6">Pending sent requests</h3>
+          {% for item in outgoing %}<span class="badge text-bg-secondary me-1 mb-1">@{{ item.friend.username }}</span>{% endfor %}
+        {% endif %}
+      </section>
+
+      <section class="community-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div><h2 class="h4 mb-1">Your friends</h2><p class="small text-secondary mb-0">Players you've connected with.</p></div>
+          <span class="community-count">{{ friends|length }}</span>
+        </div>
+        <div class="community-list">
+          {% for friend in friends %}
+            <div class="community-list-item">
+              <div class="community-avatar">{{ (friend.profile.display_name if friend.profile else friend.username)[:1]|upper }}</div>
+              <div class="flex-grow-1"><strong>{{ friend.profile.display_name if friend.profile else friend.username }}</strong><div class="small text-secondary">@{{ friend.username }}</div></div>
+              <form method="post" action="{{ url_for('social.friend_remove', friend_id=friend.id) }}" onsubmit="return confirm('Remove this friend connection?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary" type="submit">Remove</button></form>
+            </div>
+          {% else %}
+            <p class="text-secondary small mb-0">Your friend list is waiting for its first connection.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="community-panel mb-4">
+        <h2 class="h4 mb-1">Create a club</h2>
+        <p class="small text-secondary mb-3">Start a space for friends, classmates, or puzzle fans.</p>
+        <form method="post" action="{{ url_for('social.club_create') }}" class="vstack gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label small mb-0" for="club-name">Club name</label>
+          <input class="form-control" id="club-name" name="name" minlength="3" maxlength="60" required placeholder="The Daily Wordsmiths">
+          <label class="form-label small mb-0" for="club-description">Description</label>
+          <textarea class="form-control" id="club-description" name="description" rows="2" maxlength="350" placeholder="What brings your club together?"></textarea>
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label small" for="club-visibility">Visibility</label><select class="form-select" id="club-visibility" name="visibility"><option value="public">Public</option><option value="private">Private</option></select></div>
+            <div class="col-6"><label class="form-label small" for="club-limit">Member limit</label><input class="form-control" id="club-limit" name="member_limit" type="number" min="2" max="500" value="50"></div>
+          </div>
+          <button class="btn btn-primary mt-2" type="submit">Create club</button>
+        </form>
+      </section>
+
+      <section class="community-panel mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h4 mb-1">Explore clubs</h2><p class="small text-secondary mb-0">Join a public word community.</p></div></div>
+        <form method="post" action="{{ url_for('social.club_join_code') }}" class="d-flex gap-2 mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input class="form-control form-control-sm" name="join_code" maxlength="12" placeholder="Private club invite code" aria-label="Private club invite code">
+          <button class="btn btn-sm btn-outline-primary" type="submit">Use code</button>
+        </form>
+        <div class="community-list">
+          {% for club in clubs %}
+            <div class="community-club-card">
+              <div class="d-flex justify-content-between gap-2"><strong>{{ club.name }}</strong><span class="badge {{ 'text-bg-info' if club.visibility == 'public' else 'text-bg-secondary' }}">{{ club.visibility }}</span></div>
+              <p class="small text-secondary my-2">{{ club.description or 'A WordVerse community club.' }}</p>
+              <div class="d-flex align-items-center justify-content-between"><span class="small text-secondary">{{ club.members|length }}/{{ club.member_limit }} members</span>
+                {% if club.id in memberships %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('social.club_detail', slug=club.slug) }}">Open</a>
+                {% elif club.visibility == 'public' %}<form method="post" action="{{ url_for('social.club_join', club_id=club.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-primary" type="submit">Join</button></form>
+                {% else %}<span class="small text-secondary">Invite only</span>{% endif %}
+              </div>
+            </div>
+          {% else %}
+            <p class="small text-secondary mb-0">No clubs yet. Create the first one!</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="community-panel">
+        <h2 class="h4 mb-1">Activity feed</h2><p class="small text-secondary mb-3">Recent public and friends-only activity.</p>
+        <div class="community-feed">
+          {% for event in feed %}
+            <article class="community-feed-item">
+              <span class="community-feed-dot"></span>
+              <div><strong>{{ event.actor.profile.display_name if event.actor.profile else event.actor.username }}</strong><p class="mb-1">{{ event.message }}</p><time class="small text-secondary">{{ event.created_at.strftime('%d %b · %H:%M') }}</time></div>
+            </article>
+          {% else %}
+            <p class="small text-secondary mb-0">Your community updates will appear here.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

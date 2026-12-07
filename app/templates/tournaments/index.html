@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Tournaments — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <h1 class="h2 fw-bold mb-1">WordVerse Offline Tournaments</h1>
+  <p class="text-secondary small mb-0">Join multi-arena competitions, complete each featured puzzle round, and climb the tournament bracket.</p>
+</div>
+
+<div class="row g-4">
+  {% for item in items %}
+  {% set t = item.tournament %}
+  <div class="col-md-6">
+    <div class="glass-card glass-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-success bg-opacity-25 text-success text-uppercase">{{ t.status }}</span>
+          <span class="badge {{ difficulty_badge_class(t.difficulty) }}">{{ t.difficulty }}</span>
+        </div>
+        <h2 class="h4 fw-bold">{{ t.title }}</h2>
+        <p class="small text-secondary mb-3">{{ t.description }}</p>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for r in item.rounds %}
+          <span class="badge bg-dark border border-secondary border-opacity-50">{{ r.replace('_', ' ')|title }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+        <span class="small text-secondary">{{ item.count }} entrant(s)</span>
+        <a href="{{ url_for('tournaments.detail', tournament_id=t.id) }}" class="btn btn-sm btn-gradient">
+          {% if item.joined %}View Bracket{% else %}Enter Arena{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

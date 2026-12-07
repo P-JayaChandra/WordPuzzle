@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Offline Dictionary Explorer — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Offline Dictionary &amp; Pattern Explorer</h1>
+      <p class="text-secondary small mb-0">Search definitions, Soundex phonetics, Levenshtein fuzzy matches, and <code>?</code> wildcard Trie patterns.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('dictionary.etymology_roots') }}" class="btn btn-glass">
+        <i class="bi bi-diagram-2 me-1"></i>Roots Explorer
+      </a>
+      <a href="{{ url_for('dictionary.wordle_analyzer') }}" class="btn btn-gradient">
+        <i class="bi bi-bar-chart-fill me-1"></i>Wordle Opener Analyzer
+      </a>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2">
+    <div class="col-md-3">
+      <input type="text" name="q" value="{{ query_str }}" class="form-control wv-input" placeholder="Search word (e.g. SPARK)">
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="pattern" value="{{ pattern }}" class="form-control wv-input" placeholder="Wildcard pattern (e.g. S?A?K)">
+    </div>
+    <div class="col-md-2">
+      <select name="difficulty" class="form-select wv-input">
+        <option value="">All Tiers</option>
+        {% for d in difficulties %}<option value="{{ d }}" {% if diff == d %}selected{% endif %}>{{ d|title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="category" class="form-select wv-input">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c.slug }}" {% if cat_slug == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-gradient">Search</button>
+    </div>
+  </form>
+</div>
+
+{% if pattern_matches %}
+<div class="glass-card p-3 mb-4 border border-info border-opacity-25">
+  <h2 class="h6 fw-bold text-info mb-2">Trie Pattern Matches for <code>{{ pattern }}</code></h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for m in pattern_matches %}
+    <a href="{{ url_for('dictionary.index', q=m) }}" class="badge bg-info bg-opacity-25 border border-info text-light px-3 py-2">{{ m }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if fuzzy_matches %}
+<div class="glass-card p-3 mb-4 border border-warning border-opacity-25">
+  <h2 class="h6 fw-bold text-warning mb-2">Did You Mean? (Levenshtein Fuzzy Suggestions)</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for cand, dist in fuzzy_matches %}
+    <a href="{{ url_for('dictionary.index', q=cand) }}" class="badge bg-warning bg-opacity-25 border border-warning text-light px-3 py-2">{{ cand }} (edit {{ dist }})</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if phonetic_matches %}
+<div class="glass-card p-3 mb-4">
+  <h2 class="h6 fw-bold text-primary mb-2">Similar Soundex Phonetics</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for pm in phonetic_matches %}
+    <a href="{{ url_for('dictionary.index', q=pm) }}" class="badge bg-primary bg-opacity-25 text-info px-2 py-1">{{ pm }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  {% for item in word_details %}
+  {% set w = item.word %}
+  <div class="col-md-6 col-lg-4">
+    <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h2 class="h5 fw-bold text-info mb-0">{{ w.text }}</h2>
+            <span class="small text-secondary">{{ w.part_of_speech }} • {{ w.length }} letters • Soundex {{ item.soundex }}</span>
+          </div>
+          <span class="badge {{ difficulty_badge_class(w.difficulty) }}">{{ w.difficulty }}</span>
+        </div>
+        <p class="small mb-2">{{ w.meaning }}</p>
+        {% if w.example_sentence %}
+        <p class="small text-secondary fst-italic mb-2">"{{ w.example_sentence }}"</p>
+        {% endif %}
+        {% if item.synonyms %}
+        <div class="small mb-1"><strong class="text-success">Synonyms:</strong> {{ item.synonyms|join(', ') }}</div>
+        {% endif %}
+        {% if item.antonyms %}
+        <div class="small mb-2"><strong class="text-warning">Antonyms:</strong> {{ item.antonyms|join(', ') }}</div>
+        {% endif %}
+      </div>
+      {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('study.enroll') }}" class="mt-2 pt-2 border-top border-secondary border-opacity-25">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="word_id" value="{{ w.id }}">
+        <button type="submit" class="btn btn-sm btn-glass w-100"><i class="bi bi-bookmark-plus me-1"></i>Add to Study Deck</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if pagination.has_prev %}<li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="{{ url_for('dictionary.index', page=pagination.prev_num, q=query_str, difficulty=diff, category=cat_slug) }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link bg-dark text-secondary border-secondary">Page {{ pagination.page }} / {{ pagination.pages }}</span></li>
+    {% if pagination.has_next %}<li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="{{ url_for('dictionary.index', page=pagination.next_num, q=query_str, difficulty=diff, category=cat_slug) }}">Next</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

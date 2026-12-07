@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Greek &amp; Latin Roots — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Greek &amp; Latin Etymology Roots</h1>
+    <p class="text-secondary small mb-0">Master classical word roots to decode unfamiliar vocabulary across quizzes and crosswords.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('dictionary.etymology_roots') }}" class="btn btn-sm {% if not origin %}btn-gradient{% else %}btn-glass{% endif %}">All</a>
+    <a href="{{ url_for('dictionary.etymology_roots', origin='greek') }}" class="btn btn-sm {% if origin == 'greek' %}btn-gradient{% else %}btn-glass{% endif %}">Greek</a>
+    <a href="{{ url_for('dictionary.etymology_roots', origin='latin') }}" class="btn btn-sm {% if origin == 'latin' %}btn-gradient{% else %}btn-glass{% endif %}">Latin</a>
+    <a href="{{ url_for('dictionary.index') }}" class="btn btn-sm btn-glass">Dictionary</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for item in roots %}
+  <div class="col-md-6 col-lg-4">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 fw-bold text-info mb-0">{{ item.root }}</h2>
+        <span class="badge bg-primary bg-opacity-25 text-info">{{ item.origin }}</span>
+      </div>
+      <p class="small mb-2"><strong>Meaning:</strong> {{ item.meaning }}</p>
+      <div class="d-flex flex-wrap gap-1">
+        {% for ex in item.examples %}
+        <a href="{{ url_for('dictionary.index', q=ex) }}" class="badge bg-dark border border-secondary border-opacity-50 text-light">{{ ex }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

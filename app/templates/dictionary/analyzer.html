@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Wordle Opener Analyzer — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Wordle Opening Strategy Analyzer</h1>
+    <p class="text-secondary small mb-0">Computed locally across {{ format_number(total_five_letter) }} 5-letter dictionary words using positional frequency &amp; unique letter coverage.</p>
+  </div>
+  <a href="{{ url_for('dictionary.index') }}" class="btn btn-glass">Back to Dictionary</a>
+</div>
+
+<div class="glass-card p-4">
+  <div class="table-responsive">
+    <table class="table wv-table align-middle mb-0">
+      <thead><tr><th>Rank</th><th>Word</th><th>Unique Letters</th><th>Information Score</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for row in openers %}
+        <tr>
+          <td class="fw-bold">#{{ loop.index }}</td>
+          <td class="fw-bold text-info fs-5" style="letter-spacing: 0.14em;">{{ row.word }}</td>
+          <td>{{ row.unique_letters }} / 5</td>
+          <td class="fw-semibold text-success">{{ row.score }}</td>
+          <td><a href="{{ url_for('dictionary.index', q=row.word) }}" class="btn btn-sm btn-glass">Inspect Meaning</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

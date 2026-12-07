@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Morphology &amp; Tile Workbench — WordVerse{% endblock %}
+{% block content %}
+<div class="glass-card p-4 mb-4">
+  <h1 class="h2 fw-bold mb-1">Morphology &amp; Word Structure Workbench</h1>
+  <p class="text-secondary small mb-3">Inspect Scrabble tile points, prefixes, suffixes, palindrome/isogram checks, suffix rhymes, and corpus letter frequency.</p>
+  <form method="get" class="d-flex gap-2" style="max-width: 440px;">
+    <input type="text" name="word" value="{{ analysis.word }}" class="form-control wv-input" placeholder="Enter any word">
+    <button type="submit" class="btn btn-gradient">Analyze</button>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="glass-card p-4 h-100">
+      <h2 class="h4 fw-bold text-info mb-3">{{ analysis.word }}</h2>
+      <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+        <li><strong>Length:</strong> {{ analysis.length }} letters ({{ analysis.vowels }} vowels, {{ analysis.consonants }} consonants)</li>
+        <li><strong>Tile Score:</strong> <span class="badge bg-warning bg-opacity-25 text-warning">{{ analysis.tile_score }} pts</span></li>
+        <li><strong>Isogram (no repeated letters):</strong> {{ 'Yes' if analysis.is_isogram else 'No' }}</li>
+        <li><strong>Palindrome:</strong> {{ 'Yes' if analysis.is_palindrome else 'No' }}</li>
+        <li><strong>Detected Prefixes:</strong> {{ analysis.prefixes|join(', ') if analysis.prefixes else 'None' }}</li>
+        <li><strong>Detected Suffixes:</strong> {{ analysis.suffixes|join(', ') if analysis.suffixes else 'None' }}</li>
+        <li><strong>Reversed:</strong> <code>{{ analysis.reversed }}</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="glass-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Suffix Rhyme Candidates in Offline Lexicon</h2>
+      {% if rhymes %}
+      <div class="d-flex flex-wrap gap-2">
+        {% for r in rhymes %}
+        <a href="{{ url_for('tools.morphology', word=r) }}" class="badge bg-primary bg-opacity-25 border border-primary text-light px-3 py-2">{{ r }}</a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No suffix rhymes found for this word ending.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="glass-card p-4">
+  <h2 class="h5 fw-bold mb-3">Offline Corpus Letter Frequency Distribution</h2>
+  <canvas id="morph-freq-chart" height="200" style="width: 100%;"></canvas>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  WordVerseCharts.drawBarChart("morph-freq-chart", {{ freq_labels | tojson }}, {{ freq_values | tojson }}, "#3b82f6");
+});
+</script>
+{% endblock %}
